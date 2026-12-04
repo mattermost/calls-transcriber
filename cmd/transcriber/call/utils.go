@@ -35,7 +35,7 @@ func (t *Transcriber) getUserForSession(sessionID string) (*model.User, error) {
 		ctx, cancelFn := context.WithTimeout(context.Background(), httpRequestTimeout)
 		defer cancelFn()
 
-		url := fmt.Sprintf("%s/plugins/%s/bot/calls/%s/sessions/%s/profile", t.cfg.SiteURL, pluginID, t.cfg.CallID, sessionID)
+		url := fmt.Sprintf("%s/plugins/%s/bot/calls/%s/sessions/%s/profile", t.cfg.SiteURL, t.cfg.PluginID, t.cfg.CallID, sessionID)
 		resp, err := t.apiClient.DoAPIRequest(ctx, http.MethodGet, url, "", "")
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch user profile: %w", err)
@@ -147,7 +147,7 @@ func (t *Transcriber) publishTranscription(tr transcribe.Transcription) (err err
 		return fmt.Errorf("failed to stat file: %w", err)
 	}
 
-	apiURL := fmt.Sprintf("%s/plugins/%s/bot", t.apiURL, pluginID)
+	apiURL := fmt.Sprintf("%s/plugins/%s/bot", t.apiURL, t.cfg.PluginID)
 
 	var lastErr error
 	for i := 0; i < maxAPIRetryAttempts; i++ {
@@ -301,7 +301,7 @@ func (t *Transcriber) getFilenameForCall() (string, error) {
 	ctx, cancelFn := context.WithTimeout(context.Background(), httpRequestTimeout)
 	defer cancelFn()
 
-	url := fmt.Sprintf("%s/plugins/%s/bot/calls/%s/filename", t.cfg.SiteURL, pluginID, t.cfg.CallID)
+	url := fmt.Sprintf("%s/plugins/%s/bot/calls/%s/filename", t.cfg.SiteURL, t.cfg.PluginID, t.cfg.CallID)
 	resp, err := t.apiClient.DoAPIRequest(ctx, http.MethodGet, url, "", "")
 	if err != nil {
 		return "", fmt.Errorf("failed to get filename: %w", err)

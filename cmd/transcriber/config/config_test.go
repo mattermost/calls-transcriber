@@ -47,6 +47,17 @@ func TestConfigIsValid(t *testing.T) {
 			expectedError: "TranscriptionID cannot be empty",
 		},
 		{
+			name: "invalid PluginID",
+			cfg: CallTranscriberConfig{
+				SiteURL:         "http://localhost:8065",
+				CallID:          "8w8jorhr7j83uqr6y1st894hqe",
+				TranscriptionID: "on5yfih5etn5m8rfdidamc1oxa",
+				AuthToken:       "qj75unbsef83ik9p7ueypb6iyw",
+				PluginID:        "../evil",
+			},
+			expectedError: "PluginID parsing failed",
+		},
+		{
 			name: "missing AuthToken",
 			cfg: CallTranscriberConfig{
 				SiteURL:         "http://localhost:8065",
@@ -327,6 +338,7 @@ func TestConfigSetDefaults(t *testing.T) {
 		var cfg CallTranscriberConfig
 		cfg.SetDefaults()
 		require.Equal(t, CallTranscriberConfig{
+			PluginID:                             PluginIDDefault,
 			TranscribeAPI:                        TranscribeAPIDefault,
 			ModelSize:                            ModelSizeDefault,
 			OutputFormat:                         OutputFormatDefault,
@@ -355,6 +367,7 @@ func TestConfigSetDefaults(t *testing.T) {
 		}
 		cfg.SetDefaults()
 		require.Equal(t, CallTranscriberConfig{
+			PluginID:                             PluginIDDefault,
 			TranscribeAPI:                        TranscribeAPIDefault,
 			ModelSize:                            ModelSizeMedium,
 			OutputFormat:                         OutputFormatDefault,
@@ -396,6 +409,8 @@ func TestFromEnv(t *testing.T) {
 		defer os.Unsetenv("AUTH_TOKEN")
 		os.Setenv("TRANSCRIPTION_ID", "on5yfih5etn5m8rfdidamc1oxa")
 		defer os.Unsetenv("TRANSCRIPTION_ID")
+		os.Setenv("PLUGIN_ID", "com.mattermost.calls_v2")
+		defer os.Unsetenv("PLUGIN_ID")
 		os.Setenv("TRANSCRIBE_API", "whisper.cpp")
 		defer os.Unsetenv("TRANSCRIBE_API")
 		os.Setenv("MODEL_SIZE", "medium")
@@ -418,6 +433,7 @@ func TestFromEnv(t *testing.T) {
 			PostID:          "udzdsg7dwidbzcidx5khrf8nee",
 			AuthToken:       "qj75unbsef83ik9p7ueypb6iyw",
 			TranscriptionID: "on5yfih5etn5m8rfdidamc1oxa",
+			PluginID:        "com.mattermost.calls_v2",
 			TranscribeAPI:   TranscribeAPIWhisperCPP,
 			ModelSize:       ModelSizeMedium,
 			NumThreads:      1,
@@ -455,6 +471,7 @@ func TestCallTranscriberConfigToEnv(t *testing.T) {
 		"POST_ID=udzdsg7dwidbzcidx5khrf8nee",
 		"AUTH_TOKEN=qj75unbsef83ik9p7ueypb6iyw",
 		"TRANSCRIPTION_ID=on5yfih5etn5m8rfdidamc1oxa",
+		"PLUGIN_ID=com.mattermost.calls",
 		"TRANSCRIBE_API=whisper.cpp",
 		"MODEL_SIZE=base",
 		"OUTPUT_FORMAT=vtt",

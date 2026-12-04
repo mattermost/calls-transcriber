@@ -17,6 +17,7 @@ import (
 var (
 	inTranscriber = "false"
 	idRE          = regexp.MustCompile(`^[a-z0-9]{26}$`)
+	pluginIDRE    = regexp.MustCompile(`^[a-zA-Z0-9_.-]{3,190}$`)
 )
 
 const (
@@ -29,6 +30,7 @@ const (
 	LiveCaptionsNumTranscribersDefault          = 1
 	LiveCaptionsNumThreadsPerTranscriberDefault = 2
 	LiveCaptionsLanguageDefault                 = "en"
+	PluginIDDefault                             = "com.mattermost.calls"
 )
 
 type OutputFormat string
@@ -67,6 +69,7 @@ type CallTranscriberConfig struct {
 	PostID          string
 	AuthToken       string
 	TranscriptionID string
+	PluginID        string
 	NumThreads      int
 
 	// output config
@@ -142,6 +145,10 @@ func (cfg CallTranscriberConfig) IsValid() error {
 		return fmt.Errorf("AuthToken parsing failed")
 	}
 
+	if cfg.PluginID != "" && !pluginIDRE.MatchString(cfg.PluginID) {
+		return fmt.Errorf("PluginID parsing failed")
+	}
+
 	if cfg.PostID == "" {
 		return fmt.Errorf("PostID cannot be empty")
 	} else if !idRE.MatchString(cfg.PostID) {
@@ -190,6 +197,10 @@ func (cfg CallTranscriberConfig) IsValid() error {
 }
 
 func (cfg *CallTranscriberConfig) SetDefaults() {
+	if cfg.PluginID == "" {
+		cfg.PluginID = PluginIDDefault
+	}
+
 	if cfg.TranscribeAPI == "" {
 		cfg.TranscribeAPI = TranscribeAPIDefault
 	}
@@ -239,6 +250,7 @@ func (cfg CallTranscriberConfig) ToEnv() []string {
 		fmt.Sprintf("POST_ID=%s", cfg.PostID),
 		fmt.Sprintf("AUTH_TOKEN=%s", cfg.AuthToken),
 		fmt.Sprintf("TRANSCRIPTION_ID=%s", cfg.TranscriptionID),
+		fmt.Sprintf("PLUGIN_ID=%s", cfg.PluginID),
 		fmt.Sprintf("TRANSCRIBE_API=%s", cfg.TranscribeAPI),
 		fmt.Sprintf("MODEL_SIZE=%s", cfg.ModelSize),
 		fmt.Sprintf("OUTPUT_FORMAT=%s", cfg.OutputFormat),
@@ -277,6 +289,7 @@ func (cfg CallTranscriberConfig) ToMap() map[string]any {
 		"post_id":                        cfg.PostID,
 		"auth_token":                     cfg.AuthToken,
 		"transcription_id":               cfg.TranscriptionID,
+		"plugin_id":                      cfg.PluginID,
 		"transcribe_api":                 cfg.TranscribeAPI,
 		"transcribe_api_options":         string(apiOptsJSON),
 		"model_size":                     cfg.ModelSize,
@@ -305,6 +318,7 @@ func (cfg *CallTranscriberConfig) FromMap(m map[string]any) *CallTranscriberConf
 	cfg.PostID, _ = m["post_id"].(string)
 	cfg.AuthToken, _ = m["auth_token"].(string)
 	cfg.TranscriptionID, _ = m["transcription_id"].(string)
+	cfg.PluginID, _ = m["plugin_id"].(string)
 
 	// num_threads can either be int or float64 depending whether it's been
 	// previously marshaled or not.
@@ -375,6 +389,7 @@ func FromEnv() (CallTranscriberConfig, error) {
 	cfg.PostID = os.Getenv("POST_ID")
 	cfg.AuthToken = os.Getenv("AUTH_TOKEN")
 	cfg.TranscriptionID = os.Getenv("TRANSCRIPTION_ID")
+	cfg.PluginID = os.Getenv("PLUGIN_ID")
 	cfg.NumThreads, _ = strconv.Atoi(os.Getenv("NUM_THREADS"))
 	cfg.LiveCaptionsOn, _ = strconv.ParseBool(os.Getenv("LIVE_CAPTIONS_ON"))
 	cfg.LiveCaptionsNumTranscribers, _ = strconv.Atoi(os.Getenv("LIVE_CAPTIONS_NUM_TRANSCRIBERS"))

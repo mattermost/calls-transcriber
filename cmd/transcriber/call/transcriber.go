@@ -20,7 +20,6 @@ import (
 )
 
 const (
-	pluginID          = "com.mattermost.calls"
 	maxTracksContexes = 256
 )
 
