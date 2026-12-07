@@ -37,9 +37,9 @@ docker run --network=host --name calls-transcriber -e "SITE_URL=http://127.0.0.1
 
 > **_Note_**
 >
-> The auth token for the bot can be found through this SQL query:
+> The auth token for the bot can be found through this SQL query. It matches the bot by its `calls` username, which every version of the Calls plugin shares, so it works whatever the plugin id:
 > ```sql
-> SELECT Token FROM Sessions JOIN Bots ON Sessions.UserId = Bots.UserId AND Bots.OwnerId = 'com.mattermost.calls' ORDER BY Sessions.CreateAt DESC LIMIT 1;
+> SELECT Sessions.Token FROM Sessions JOIN Bots ON Sessions.UserId = Bots.UserId JOIN Users ON Users.Id = Bots.UserId AND Users.Username = 'calls' ORDER BY Sessions.CreateAt DESC LIMIT 1;
 > ```
 
 ### Development
