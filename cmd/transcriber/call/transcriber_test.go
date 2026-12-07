@@ -21,6 +21,7 @@ import (
 	"github.com/pion/interceptor"
 	"github.com/pion/rtp"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 )
@@ -94,6 +95,24 @@ func TestNewTranscriber(t *testing.T) {
 		tr, err := NewTranscriber(cfg, "")
 		require.EqualError(t, err, "dataPath should not be empty")
 		require.Nil(t, tr)
+	})
+	t.Run("empty plugin id uses default", func(t *testing.T) {
+		cfg := config.CallTranscriberConfig{
+			SiteURL:         "http://localhost:8065",
+			CallID:          "8w8jorhr7j83uqr6y1st894hqe",
+			PostID:          "udzdsg7dwidbzcidx5khrf8nee",
+			TranscriptionID: "67t5u6cmtfbb7jug739d43xa9e",
+			AuthToken:       "qj75unbsef83ik9p7ueypb6iyw",
+			NumThreads:      1,
+			ModelSize:       config.ModelSizeTiny,
+		}
+		cfg.SetDefaults()
+		cfg.PluginID = ""
+
+		tr, err := NewTranscriber(cfg, t.TempDir())
+		require.NoError(t, err)
+		require.NotNil(t, tr)
+		assert.Equal(t, config.PluginIDDefault, tr.cfg.PluginID)
 	})
 }
 

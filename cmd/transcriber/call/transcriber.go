@@ -111,6 +111,10 @@ func NewTranscriber(cfg config.CallTranscriberConfig, dataPath string) (t *Trans
 		return nil, fmt.Errorf("dataPath should not be empty")
 	}
 
+	if cfg.PluginID == "" {
+		cfg.PluginID = config.PluginIDDefault
+	}
+
 	apiClient := model.NewAPIv4Client(cfg.SiteURL)
 	apiClient.SetToken(cfg.AuthToken)
 
