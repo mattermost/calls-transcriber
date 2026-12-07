@@ -33,6 +33,7 @@ docker run --network=host --name calls-transcriber -e "SITE_URL=http://127.0.0.1
 > - `AUTH_TOKEN`: The authentication token for the Calls bot.
 > - `CALL_ID`: The channel ID in which the call to transcribe has been started.
 > - `POST_ID`: The post ID the transcription file(s) should be attached to.
+> - `PLUGIN_ID` (optional): The ID of the Calls plugin to talk to. Defaults to `com.mattermost.calls`.
 
 > **_Note_**
 >

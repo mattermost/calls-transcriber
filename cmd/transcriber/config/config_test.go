@@ -9,6 +9,7 @@ import (
 
 	"github.com/mattermost/calls-transcriber/cmd/transcriber/transcribe"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -507,6 +508,18 @@ func TestCallTranscriberConfigMap(t *testing.T) {
 		var c CallTranscriberConfig
 		err := c.FromMap(cfg.ToMap()).IsValid()
 		require.NoError(t, err)
+		assert.Equal(t, PluginIDDefault, c.PluginID)
+	})
+
+	t.Run("custom plugin id", func(t *testing.T) {
+		custom := cfg
+		custom.PluginID = "com.mattermost.calls_v2"
+		m := custom.ToMap()
+		assert.Equal(t, "com.mattermost.calls_v2", m["plugin_id"])
+
+		var c CallTranscriberConfig
+		require.NoError(t, c.FromMap(m).IsValid())
+		assert.Equal(t, "com.mattermost.calls_v2", c.PluginID)
 	})
 
 	t.Run("marshaling", func(t *testing.T) {
