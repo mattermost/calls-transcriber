@@ -20,7 +20,6 @@ import (
 )
 
 const (
-	pluginID          = "com.mattermost.calls"
 	maxTracksContexes = 256
 )
 
@@ -110,6 +109,10 @@ func NewTranscriber(cfg config.CallTranscriberConfig, dataPath string) (t *Trans
 
 	if dataPath == "" {
 		return nil, fmt.Errorf("dataPath should not be empty")
+	}
+
+	if cfg.PluginID == "" {
+		cfg.PluginID = config.PluginIDDefault
 	}
 
 	apiClient := model.NewAPIv4Client(cfg.SiteURL)

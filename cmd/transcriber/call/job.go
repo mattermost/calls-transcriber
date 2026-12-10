@@ -20,7 +20,7 @@ var (
 
 func (t *Transcriber) postJobStatus(status public.JobStatus) error {
 	apiURL := fmt.Sprintf("%s/plugins/%s/bot/calls/%s/jobs/%s/status",
-		t.apiURL, pluginID, t.cfg.CallID, t.cfg.TranscriptionID)
+		t.apiURL, t.cfg.PluginID, t.cfg.CallID, t.cfg.TranscriptionID)
 
 	payload, err := json.Marshal(&status)
 	if err != nil {

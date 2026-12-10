@@ -52,7 +52,7 @@ type liveKitSession struct {
 // The plugin creates the bot's call session and returns its ID along with a
 // subscribe-only LiveKit token and the bot-specific LiveKit URL.
 func (t *Transcriber) createLiveKitSession(ctx context.Context) (*liveKitSession, error) {
-	reqURL := fmt.Sprintf("%s/plugins/%s/livekit-token", t.cfg.SiteURL, pluginID)
+	reqURL := fmt.Sprintf("%s/plugins/%s/livekit-token", t.cfg.SiteURL, t.cfg.PluginID)
 	body, err := json.Marshal(map[string]string{
 		"channel_id": t.cfg.CallID,
 		"job_id":     t.cfg.TranscriptionID,
